@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PoC 标准化启动平台</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#070b14;
+  --bg2:#0b1120;
+  --card:rgba(255,255,255,.045);
+  --card2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);
+  --txt:#e9edf6;
+  --txt2:#98a2b8;
+  --txt3:#66708a;
+  --pri:linear-gradient(135deg,#4f7cff,#8b5cf6);
+  --gold:#f5c451;
+  --green:#34d399;
+  --red:#f87171;
+  --blue:#60a5fa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(123,92,240,.16),transparent 60%),radial-gradient(800px 460px at -10% 0%,rgba(79,124,255,.13),transparent 55%);}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px 70px}
+
+/* ===== 导航 ===== */
+nav{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1280px;margin:0 auto;padding:13px 28px;display:flex;align-items:center;gap:14px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;letter-spacing:-.5px;flex:none}
+.nav-title{font-weight:700;font-size:16px;letter-spacing:.5px}
+.nav-sub{font-size:12px;color:var(--txt3);margin-top:1px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nav-owner{font-size:12.5px;color:var(--txt2);display:flex;align-items:center;gap:7px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.btn-out{font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid rgba(139,92,246,.45);color:#c9b8ff;background:rgba(139,92,246,.10);transition:.2s}
+.btn-out:hover{background:rgba(139,92,246,.22)}
+
+/* ===== 页头 ===== */
+header{padding:34px 0 8px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:900;letter-spacing:.5px}
+h1 .grad{background:var(--pri);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head-desc{color:var(--txt2);font-size:13.5px;margin-top:7px;line-height:1.7;max-width:760px}
+.head-time{margin-left:auto;text-align:right;font-size:12px;color:var(--txt3);line-height:1.8;padding-bottom:4px}
+.head-time b{color:var(--txt2);font-weight:500}
+
+/* ===== 指标行 ===== */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:26px 0 30px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;position:relative;overflow:hidden;cursor:pointer;transition:.22s}
+.kpi:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.4)}
+.kpi::before{content:'';position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:var(--kc,var(--pri));opacity:.9}
+.kpi .lab{font-size:12.5px;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.kpi .num{font-size:31px;font-weight:900;margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:11.5px;color:var(--txt3);margin-top:3px}
+.kpi.on{border-color:rgba(139,92,246,.55);background:var(--card2)}
+
+/* ===== 区块标题 ===== */
+.sec{display:flex;align-items:baseline;gap:12px;margin:36px 0 16px}
+.sec h2{font-size:17px;font-weight:700;letter-spacing:.3px}
+.sec .tag{font-size:11px;color:var(--txt3)}
+.sec .line{flex:1;height:1px;background:var(--line);align-self:center}
+
+/* ===== 阶段管线 ===== */
+.pipe{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px 13px;cursor:pointer;transition:.2s;position:relative}
+.stage:hover{border-color:rgba(96,165,250,.5)}
+.stage .no{font-size:10px;color:var(--txt3);letter-spacing:1px}
+.stage .nm{font-size:13px;font-weight:700;margin-top:3px}
+.stage .ct{font-size:23px;font-weight:900;margin-top:6px;font-variant-numeric:tabular-nums}
+.stage .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.chip{font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(96,165,250,.14);color:#9ec5ff;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.hot{border-color:rgba(139,92,246,.5);background:linear-gradient(160deg,rgba(139,92,246,.14),rgba(79,124,255,.06))}
+.stage.hot .ct{color:#c4b5fd}
+.stage.dim{opacity:.45}
+.stage.on{outline:2px solid rgba(139,92,246,.65);outline-offset:1px}
+.arrow-row{display:flex;justify-content:center;margin:8px 0 0;color:var(--txt3);font-size:11px}
+
+/* ===== 筛选 ===== */
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.fbtn{font-size:12.5px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt2);cursor:pointer;transition:.2s}
+.fbtn:hover{color:var(--txt);border-color:rgba(255,255,255,.25)}
+.fbtn.on{background:var(--pri);border-color:transparent;color:#fff;font-weight:700}
+.fclear{font-size:12.5px;color:var(--txt3);cursor:pointer;align-self:center;margin-left:2px}
+.fclear:hover{color:var(--txt)}
+
+/* ===== 客户卡片 ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(375px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:.22s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.38);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.card .top{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:nowrap}
+.card .name{font-size:14px;font-weight:800;line-height:1.35;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.5px}
+.badge.key{background:rgba(245,196,81,.14);color:var(--gold);border:1px solid rgba(245,196,81,.35)}
+.badge.norm{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.3)}
+.lvl{flex:none;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(139,92,246,.14);color:#c4b5fd;border:1px solid rgba(139,92,246,.3)}
+.demand{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#9ec5ff;background:rgba(79,124,255,.1);border:1px solid rgba(79,124,255,.22);padding:6px 11px;border-radius:9px;margin-bottom:12px;max-width:100%}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:12.3px;color:var(--txt2);margin-bottom:13px}
+.meta .k{color:var(--txt3);margin-right:5px}
+.meta span{overflow-wrap:anywhere}
+.point{background:rgba(139,92,246,.07);border-left:3px solid #8b5cf6;border-radius:0 10px 10px 0;padding:9px 12px;font-size:12.6px;color:#cdd3e4;line-height:1.65;margin-bottom:9px}
+.next{display:flex;gap:8px;font-size:12.6px;color:var(--txt2);line-height:1.6;margin-bottom:14px}
+.next .ic{color:var(--green);flex:none;font-weight:900}
+.next span{overflow-wrap:anywhere}
+.demand span,.point span,.next span,.meta div span{white-space:pre-wrap;word-break:break-word}
+.frow textarea.ta1{min-height:38px;line-height:1.6}
+.foot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px}
+.pill.todo{background:rgba(148,163,184,.12);color:#a8b3c9}
+.pill.doing{background:rgba(245,196,81,.13);color:var(--gold)}
+.pill.done{background:rgba(52,211,153,.13);color:var(--green)}
+.checks{display:flex;gap:5px;margin-left:auto}
+.ck{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt3)}
+.ck.ok{background:rgba(52,211,153,.15);color:var(--green);border-color:rgba(52,211,153,.4)}
+.cklab{font-size:10.5px;color:var(--txt3);align-self:center;margin-left:4px}
+.empty{padding:60px 0;text-align:center;color:var(--txt3);font-size:14px;grid-column:1/-1}
+
+/* ===== 阶段 SOP 面板 ===== */
+.sop{margin-top:16px;background:linear-gradient(160deg,rgba(139,92,246,.10),rgba(79,124,255,.04));border:1px solid rgba(139,92,246,.3);border-radius:16px;padding:18px 20px;animation:fadein .25s}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sop-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sop-h .t{font-size:15px;font-weight:800}
+.sop-h .g{font-size:12px;color:var(--txt2)}
+.sop-h .x{margin-left:auto;font-size:12px;color:var(--txt3);cursor:pointer}
+.sop-h .x:hover{color:var(--txt)}
+.sop-list{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px}
+.sop-item{display:flex;gap:10px;font-size:12.8px;color:#cdd3e4;line-height:1.7}
+.sop-item .n{flex:none;width:20px;height:20px;border-radius:6px;background:rgba(139,92,246,.18);color:#c4b5fd;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.sop-item span{overflow-wrap:anywhere}
+.sop-link{display:inline-flex;margin-top:13px}
+@media (max-width:640px){.sop-list{grid-template-columns:1fr}}
+
+/* ===== OKR ===== */
+.okr{display:grid;grid-template-columns:1fr;gap:16px}
+.okr-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.okr-box h3{font-size:14.5px;font-weight:800;margin-bottom:13px;display:flex;align-items:center;gap:9px}
+.okr-box h3 .sq{width:9px;height:9px;border-radius:3px;background:var(--pri)}
+.okr-goal{font-size:13px;color:var(--txt2);line-height:1.8;padding:11px 14px;background:rgba(79,124,255,.08);border:1px solid rgba(79,124,255,.18);border-radius:12px;margin-bottom:14px}
+.okr-goal b{color:var(--txt)}
+.pillars{display:grid;gap:10px}
+.pillar{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.pillar .n{flex:none;width:22px;height:22px;border-radius:7px;background:var(--pri);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pillar .t{font-size:13px;font-weight:700}
+.pillar .d{font-size:11.8px;color:var(--txt3);margin-top:3px;line-height:1.6}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.fstep{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;position:relative}
+.fstep:not(:last-child)::after{content:'→';position:absolute;right:-16px;top:24px;width:16px;text-align:center;color:#a78bfa;font-size:15px;font-weight:700;z-index:2}
+.fnum{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-size:12.5px;font-weight:800;margin-bottom:11px}
+.fstep .t{font-size:13.5px;font-weight:800;line-height:1.5;margin-bottom:6px}
+.fstep .d{font-size:11.8px;color:var(--txt3);line-height:1.7}
+.fstep .d em{color:#9ec5ff;font-style:normal}
+
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;font-size:11.8px;color:var(--txt3);align-items:center}
+footer .auto{display:inline-flex;align-items:center;gap:6px}
+
+@media (max-width:1080px){.kpis{grid-template-columns:repeat(3,1fr)}.pipe{grid-template-columns:repeat(4,1fr)}.okr{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.fstep::after{display:none}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.pipe{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+/* ===== 客户工作区 ===== */
+.dsticky{position:sticky;top:69px;z-index:50;background:var(--bg);margin:0 -28px 14px;padding:0 28px 0;box-shadow:0 1px 0 var(--line)}
+.dback{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);cursor:pointer;margin:14px 0 12px}
+.dback:hover{color:var(--txt)}
+.dhead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dhead .nm{font-size:23px;font-weight:900}
+.dhead .lvl{position:static}
+.dhead select#dStage{margin-left:auto}
+.dmeta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--txt2);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 15px;margin-bottom:16px}
+.dmeta b{color:var(--txt3);font-weight:400;margin-right:5px}
+.modnav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px;position:sticky;top:150px;z-index:20;background:rgba(7,11,20,.85);backdrop-filter:blur(10px);padding:9px 0}
+.mchip{font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt2);cursor:pointer;background:rgba(11,17,32,.7)}
+.mchip:hover{color:var(--txt);border-color:rgba(139,92,246,.5)}
+.dbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--txt3);margin-bottom:18px}
+.dbar .save{color:var(--green)}
+.module{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.module h3{font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.module h3 .sq{width:9px;height:9px;border-radius:3px;background:var(--pri)}
+.module .goal{font-size:12px;color:var(--txt3);margin-bottom:14px}
+.prefill{background:rgba(79,124,255,.07);border:1px solid rgba(79,124,255,.22);border-radius:12px;padding:12px 14px;margin-bottom:15px}
+.prefill .lab{font-size:11.5px;color:#9ec5ff;font-weight:700;margin-bottom:6px}
+.whobox{display:inline-flex;align-items:center;gap:8px;margin-right:14px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(11,17,32,.55)}
+.whobox .wholab{font-size:11.5px;color:var(--txt3)}
+.whobox select{background:transparent;border:none;color:#c9d3ea;font-size:13px;outline:none;cursor:pointer}
+.whobox select option{background:#121a2c;color:#c9d3ea}
+.whonote{font-size:11px;color:#34d399}.whonote.warn{color:#fbbf24}
+.prefill .pmeta{font-size:11.5px;color:#8b93a7;margin-bottom:6px}
+.prefill .pthink{font-size:12px;color:#9aa3b8;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08);line-height:1.7}
+.prefill .txt{font-size:12.8px;color:#cdd3e4;line-height:1.75;white-space:pre-wrap}
+.frow{margin-bottom:13px}
+.frow label{display:block;font-size:12px;color:var(--txt2);margin-bottom:6px}
+.frow label .opt{color:var(--txt3);font-size:11px;margin-left:6px}
+.frow input[type=text],.frow textarea,.frow select,.dhead select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:13px;padding:9px 12px;font-family:inherit;outline:none;transition:.15s}
+.frow input:focus,.frow textarea:focus,.frow select:focus{border-color:rgba(139,92,246,.55)}
+.frow textarea{min-height:64px;resize:vertical;line-height:1.7}
+.frow select,.dhead select{appearance:auto}
+.frow select option,.dhead select option{background:#0b1120}
+.dhead select{width:auto;font-size:12.5px;padding:7px 10px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.ckgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+.ckitem{display:flex;align-items:center;gap:10px;font-size:13px;color:#cdd3e4;padding:10px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:rgba(255,255,255,.02)}
+.ckitem input{width:16px;height:16px;accent-color:#8b5cf6;cursor:pointer}
+.ckitem.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.06)}
+.ckallrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ckres{margin-top:12px}
+.ckrt{font-size:12px;color:var(--txt3);margin-bottom:8px}
+.ckrt span{color:#8b5cf6;margin-left:6px}
+.ckr{display:flex;gap:10px;font-size:12.5px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;background:rgba(251,191,36,.05)}
+.ckr b{flex:0 0 108px;color:#fbbf24;font-weight:600}
+.ckr.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06)}
+.ckr.ok b{color:#34d399}
+.ckr span{color:#cdd3e4;line-height:1.6;word-break:break-word}
+.stagebadge{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:600;color:#9ec5ff;border:1px solid rgba(96,165,250,.35);border-radius:999px;padding:2px 10px;background:rgba(96,165,250,.08)}
+.alignbadge{flex-shrink:0;font-size:11px;font-weight:700;color:#fbbf24;border:1px solid rgba(251,191,36,.4);border-radius:999px;padding:2px 10px;background:rgba(251,191,36,.1)}
+.alignck{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#fbbf24;cursor:pointer;white-space:nowrap;padding:7px 0}
+.alignck input{width:15px;height:15px;accent-color:#f59e0b;cursor:pointer}
+#dPri.priKey{color:#f5c451;border-color:rgba(245,196,81,.45)}
+#dPri.priNorm{color:#9aa7c7}
+.cardPri{flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;padding:3px 6px;color:#9aa7c7;cursor:pointer;font-family:inherit}
+.cardPri.priKey{color:#f5c451;border-color:rgba(245,196,81,.45);background:rgba(245,196,81,.08)}
+.cardPri option,.cardStage option{background:#0b1120;color:#cdd3e4}
+.cardStage{margin-left:auto;flex-shrink:0;max-width:112px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.35);border-radius:999px;font-size:10.5px;font-weight:600;color:#9ec5ff;padding:3px 4px;cursor:pointer;font-family:inherit}
+.starline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-4px 0 10px}
+.starAlign{display:inline-flex;align-items:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;flex-shrink:0}
+.starAlign .star{font-size:13px;line-height:1.2;color:#5b6478;transition:.15s}
+.starAlign .satxt{font-size:10.5px;color:#5b6478;white-space:nowrap}
+.starline .scene{flex:1;min-width:120px;font-size:12px;color:#9ec5ff;white-space:pre-wrap;word-break:break-word}
+.starAlign.on .star{color:#fbbf24;text-shadow:0 0 10px rgba(251,191,36,.5)}
+.starAlign.on .satxt{color:#fbbf24;font-weight:700}
+.starAlign:hover .star,.starAlign:hover .satxt{color:#fbbf24}
+.finalrow{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
+.finalrow .fl{font-size:11px;color:var(--txt3)}
+.fbtn2{font-size:11.5px;font-weight:600;border-radius:999px;padding:4px 12px;cursor:pointer;font-family:inherit;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt2);transition:.15s}
+.fbtn2.onDone{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.5);color:#34d399}
+.fbtn2.onOut{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fbbf24}
+.stbar{display:flex;gap:4px;margin-top:12px}
+.stbar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}
+.stbar i.past{background:rgba(139,92,246,.5)}
+.stbar i.cur{background:#60a5fa;box-shadow:0 0 8px rgba(96,165,250,.6)}
+.ckall{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#c4b5fd;cursor:pointer}
+.ckall input{width:16px;height:16px;accent-color:#8b5cf6;cursor:pointer}
+.syncbtn{font-size:11px;padding:2px 10px;margin-left:6px;vertical-align:1px}
+.ckquery{background:linear-gradient(90deg,#4f7cff,#8b5cf6);color:#fff;border:none;border-radius:9px;font-size:12.5px;font-weight:700;padding:7px 18px;cursor:pointer;font-family:inherit;transition:.15s}
+.ckquery:hover{filter:brightness(1.15)}
+.cknote{font-size:11.5px;color:var(--txt3)}
+.sopmini{margin-top:12px;font-size:12px;color:var(--txt3)}
+.sopmini summary{cursor:pointer;color:#9ec5ff}
+.sopmini li{margin:6px 0 0 18px;line-height:1.7}
+.dactions{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 26px}
+.abtn{font-size:12.5px;padding:9px 16px;border-radius:999px;border:1px solid rgba(139,92,246,.45);color:#c9b8ff;background:rgba(139,92,246,.10);cursor:pointer}
+.abtn:hover{background:rgba(139,92,246,.22)}
+.abtn.plain{border-color:var(--line);color:var(--txt2);background:transparent}
+.copyTip{font-size:12px;color:var(--green);align-self:center}
+@media (max-width:640px){.f2,.ckgrid{grid-template-columns:1fr}.modnav{top:57px}}
+.qrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.qrow .qm{flex:1;min-width:0}.qrow .qn{width:110px;flex:none}.qrow input{background:rgba(11,17,32,.6);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:8px 10px;font-size:13px;box-sizing:border-box}.qrow input:focus{outline:none;border-color:#a78bfa}.qdel{width:32px;height:34px;flex:none;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--txt2);cursor:pointer;font-size:16px;line-height:1}.qdel:hover{color:#f87171;border-color:#f87171}.qfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.qadd{border:1px dashed var(--line);background:transparent;color:var(--txt2);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12.5px}.qadd:hover{color:#a78bfa;border-color:#a78bfa}.qsum{font-size:12px;color:var(--txt3)}
+
+/* ===== 访问前设置 ===== */
+.gate{position:fixed;inset:0;z-index:9999;background:rgba(5,8,18,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.hide{display:none}
+.gcard{width:100%;max-width:640px;background:#0d1424;border:1px solid rgba(139,92,246,.32);border-radius:18px;padding:26px 28px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.gcard h3{margin:0 0 6px;font-size:19px;color:#fff}
+.gcard .gsub{font-size:12.5px;color:#8b93a8;margin-bottom:16px}
+.gwarn{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fbbf24;border-radius:12px;padding:12px 14px;font-size:12.8px;line-height:1.7;margin-bottom:18px}
+.gf{margin-bottom:14px}
+.gf label{display:block;font-size:12.5px;color:#cdd3e4;margin-bottom:6px}
+.gf label b{color:#f87171;font-weight:600}
+.gf input,.gf select{width:100%;box-sizing:border-box;background:#0b1120;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#e8ecf6;font-size:13px;font-family:inherit}
+.gf .ghint{font-size:11.5px;color:#6b7387;margin-top:5px;line-height:1.6}
+.gbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.gbtn{border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-weight:600}
+.gbtn.ghost{background:transparent;border:1px solid var(--line);color:#a8b0c4;font-weight:400}
+.gstat{font-size:12px;margin-top:10px;min-height:16px}
+.dschip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;border-radius:999px;padding:4px 11px;cursor:pointer;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fbbf24}
+.dschip.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:#34d399}
+.akwarn{border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#fca5a5;border-radius:11px;padding:10px 13px;font-size:12.3px;line-height:1.65;margin-bottom:12px}
+.akwarn b{color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ===== 访问前设置（未配置数据源时强制提示） ===== -->
+<div class="gate" id="gate">
+  <div class="gcard">
+    <h3>访问前设置 · 让数据准确</h3>
+    <div class="gsub">页面上的代金券、折扣、实名、配额都是按「双子 Customer 360」实时核算的，需要你本人的 Access Key。</div>
+    <div class="gwarn" id="gateWarn">未填写 Key 时，平台不会调用双子接口；本包<b>未内置任何客户数据</b>，客户名单需用你自己的 Access Key 拉取后写入页面 DATA 数组（见 README）。</div>
+    <div class="gf">
+      <label>你的身份（只看自己的客户，可留空）</label>
+      <select id="gWho"></select>
+      <div class="ghint">选好后页面只显示该 CSM 名下的客户卡片。</div>
+    </div>
+    <div class="gf">
+      <label>双子平台 Access Key（X-Duo-Access-Key）<b>· 建议填写</b></label>
+      <input id="gAk" type="password" placeholder="粘贴你的 X-Duo-Access-Key" autocomplete="off">
+      <div class="ghint">获取：双子平台 duo.paigod.work 登录后 → 账号/个人设置 → Access Key。只保存在你这台浏览器（localStorage），不上传、不写进页面源码；换浏览器或换人需重填。用谁的 Key 就只查得到谁有权限的客户数据。</div>
+    </div>
+    <div class="gstat" id="gStat"></div>
+    <div class="gbtns">
+      <button class="gbtn ghost" id="gTest" type="button">测试 Key</button>
+      <button class="gbtn ghost" id="gSkip" type="button">先跳过（不填 Key）</button>
+      <button class="gbtn" id="gSave" type="button">保存并进入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 导航 ===== -->
+<nav>
+  <div class="nav-in">
+    <div class="logo">P</div>
+    <div>
+      <div class="nav-title">PoC 标准化启动平台</div>
+      <div class="nav-sub">PPIO 派欧云 · 售前及客户成功组</div>
+    </div>
+    <div class="nav-right">
+      <span class="dschip" id="dsChip" title="点击修改数据源设置">数据源：快照（未配置 Key）</span>
+      <span class="nav-owner"><span class="dot-live"></span><span>自动同步运行中</span></span>
+      <span class="nav-owner"><span>负责 CSM：<b style="color:#cdd3e4">本人</b></span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="homeView">
+<div style="margin:16px 0 0;padding:12px 16px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.08);border-radius:10px;font-size:13px;line-height:1.8;color:#f5d78a">
+<b>⚠️ 使用前请先阅读同目录下的《README-使用前必读.md》</b>：本包<b>未内置客户数据，也不含任何 Key / token / secret</b>。你需要自行配置：<b>① 双子平台 Access Key</b>（X-Duo-Access-Key，在 duo.paigod.work → 账号/个人设置 获取）；<b>② 你的身份</b>（「我的身份」下拉）；<b>③ 客户数据</b>——用自己的 Access Key 调双子接口拉取后写入本页 DATA 数组（步骤与字段见 README 第二节）。
+</div>
+
+<!-- ===== 页头 ===== -->
+<header>
+  <div>
+    <h1>POC 项目启动<span class="grad">作战看板</span></h1>
+  </div>
+  <div class="head-time">
+    数据更新于 <b id="upTime">2026-12-07 10:20</b> <button class="ckquery syncbtn" id="syncBtn" type="button" title="复制同步指令，发给豆包即从双子系统拉取最新客户并更新平台">↻ 更新</button><br>
+    来源 <b>双子客户分配通知</b> · 自动同步已接入（不再经过多维表格） · <span style="opacity:.5">版本 12-08-1420</span>
+  </div>
+</header>
+
+<!-- ===== 指标 ===== -->
+<div class="kpis" id="kpis"></div>
+
+<!-- ===== 阶段管线 ===== -->
+<div class="sec"><h2>阶段流转管线</h2><span class="tag">点击阶段或指标可筛选客户卡片</span><div class="line"></div></div>
+<div class="pipe" id="pipe"></div>
+<div class="arrow-row"><span>SOP 标准流程：待研判 → 需求访谈 → 方案预评估 → 资源与账号准备 → 内部自测 → 客户测试中 → 验收归档；终态可选「PoC完成」（点击任意阶段，下方展开该阶段操作清单）</span></div>
+<div id="sopPanel"></div>
+
+<!-- ===== 客户 ===== -->
+<div class="sec"><h2>客户项目卡</h2><span class="tag" id="cntLab"></span><div class="line"></div></div>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+
+<!-- ===== OKR ===== -->
+<div class="sec"><h2>自动化链路</h2><span class="tag">已运行 · 双子新分客户全自动进平台，无需手工登记</span><div class="line"></div></div>
+<div class="okr">
+  <div class="okr-box">
+    <div class="flow">
+      <div class="fstep"><div class="fnum">01</div><div class="t">双子系统分配客户</div><div class="d">「CRM 客户已指定给你跟进」卡片到达，触发自动同步</div></div>
+      <div class="fstep"><div class="fnum">02</div><div class="t">直接写入平台并判重</div><div class="d">从分配卡片提取客户信息直接登记进本平台，重复分配自动拦截提醒</div></div>
+      <div class="fstep"><div class="fnum">03</div><div class="t">提醒进群 + 拉机器人</div><div class="d">自动给归属销售发飞书消息：尽快创建客户群、拉我进群，并拉入 <em>CSM 服务助手</em> 与 <em>小易工单系统</em> 两个机器人</div></div>
+      <div class="fstep"><div class="fnum">04</div><div class="t">阶段按 SOP 流转</div><div class="d">新客户自动进入「待研判」，看板、访谈状态、启动检查清单同步更新</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span class="auto"><span class="dot-live"></span><span>本看板数据以平台自身为准，随双子分配通知自动更新</span></span>
+</footer>
+
+</div>
+
+<!-- ===== 客户工作区（点击客户卡片进入） ===== -->
+<div class="wrap" id="detailView" style="display:none"></div>
+
+<script>
+/* ===== 数据区：平台唯一数据源，双子分配通知触发自动追加/刷新 ===== */
+const UP_TIME = '2026-12-11 17:13';
+const STAGES = ['待研判','需求访谈','方案预评估','资源与账号准备','内部自测','客户测试中','验收归档','PoC完成'];
+['UUID就绪','账号认证','测试金到位','折扣配置','调度策略','Quota配置（TPM/RPM）','监控配置','调用文档已发送']
+const CHECK_LABEL = {'Quota配置（TPM/RPM）':'Quota配置（BPM/TPM/RPM）','监控配置':'监控配置（信控、质量）'};
+const ckLabel = c => CHECK_LABEL[c] || c;
+const checksFor = ch => (ch==='Novita'?CHECKS.filter(c=>c!=='账号认证'):CHECKS);
+const DATA = [];
+/* 客户数据不随包分发：请使用人用自己的双子 Access Key 自行拉取后写入本数组。
+   每条记录的字段结构见 README-使用前必读.md 与 docs/duo_api.md。 */
+
+/* ===== 启动检查核对快照：由豆包按数据源核对后写入，页面「查询」按钮直接读它打勾 ===== */
+const SNAP = { _ts:'' };
+
+/* ===== 各阶段 SOP 操作清单（源自 5 份 PoC 流程文档） ===== */
+const SOP = {
+'待研判':{goal:'判断客户值不值得进 PoC、以什么姿势进',items:[
+'场景归类：模型接入 / coding / Agent / 视频生成(seedance) / 图像生成(seedream) / 多模型咨询，六类需求先归位',
+'量级核实：预测等级 vs 实际等级；「一天几万」要分清请求数还是任务数',
+'行动确认：是否已有客户群（无群先建群）、归属销售节奏、是否需要 reassign',
+'输出：研判要点 + 下一步动作，写进客户卡片']},
+'需求访谈':{goal:'一次性把 PoC 输入项收齐，避免反复追问客户',items:[
+'业务场景：做什么产品/功能，面向谁，为什么需要模型',
+'测试模型清单：具体模型名与备选（deepseek、seedance、seedream 等系列）',
+'模型功能要求：工具调用、JSON 输出、长上下文、多模态、缓存等',
+'性能要求：TTFT / E2E / TPS 预期值与并发量级',
+'量级预估：日均请求数 / TPM，填写量级 quota 表',
+'PoC 周期与验收标准：起止时间、通过指标阈值']},
+'方案预评估':{goal:'评估测试要求合理性，杜绝不合理需求直接进 PoC',items:[
+'五项信息核对：场景 / 模型 / 功能 / 性能 / 量级是否齐全',
+'四问：量级能否支撑、指标是否可达、周期是否合理、资源是否具备',
+'三类结论：合理可直接自测 ｜ 基本合理需补条件 ｜ 当前不合理（打回销售）',
+'输出：是否进入客户 PoC（待定/是/否）']},
+'资源与账号准备':{goal:'开工前 8 项检查全绿，再通知客户开测',items:[
+'UUID 就绪：拿到客户账号 UUID（监控、quota 都靠它）；群公告或群消息出现 UUID 时自动勾选，无需手动点',
+'账号认证：PPIO 完成实名认证，未认证账号 RPM=1；Novita 渠道忽略此项；实名状态可在双子平台 product-ops/account/profile 按 UUID 查询，个人/企业认证均算已认证',
+'测试金到位：找归属销售申请',
+'折扣配置：与归属销售确认客户折扣并完成配置',
+'调度策略：确认测试渠道（PPIO / Novita / PPIO+Novita）与调度策略（资源路线、定向优先调度等）已按需配置',
+'Quota配置（BPM/TPM/RPM）：按量级预估为清单内每个模型配置 RPM / TPM / BPM 配额',
+'监控配置（信控、质量）：按客户 UUID 配置 Grafana SLA 信控、质量监控，链接贴到客户测试模块',
+'调用文档已发送：含 Claude 缓存命中率等使用说明']},
+'内部自测':{goal:'自己先跑通，再让客户复测',items:[
+'渠道选择：按资源质量 / quota / 特殊需求选测试渠道',
+'三步走：可用性 → 功能 → 性能，逐级通过',
+'停止规则：核心指标不达标即停，出差异分析，不硬推',
+'自测报告六部分：结论 / 条件 / 指标 / 功能 / 差异风险 / 下一步建议']},
+'客户测试中':{goal:'保障期盯住调用与监控，问题快速分流',items:[
+'人员就位：CSM / 技术支持 / 销售三方到位',
+'监控保障：Grafana SLA 大盘盯 RPM / TPS / 429（客户卡可挂监控入口）',
+'CSM 复查：调用文档、配置、缓存命中率',
+'报障分流：400 → evo 排查 ｜ 429 → 模型产品扩容 ｜ 测试金 → 销售 ｜ 高延迟 → 对比大盘']},
+'验收归档':{goal:'用数据说话，形成可复用的验收结论',items:[
+'测试概况与核心结论',
+'LLM 性能数据：TTFT / E2E / TPS / TPM / 错误率 + Grafana 监控截图',
+'instance 性能与资源水位',
+'风险记录与竞争对比',
+'后续行动：转正式商务 / 继续观察 / 关闭，并归档材料']},
+'转出':{goal:'交接清楚，不留尾巴',items:[
+'转出原因记录：reassign / 非目标场景 / 技术支持承接（中小客户 SOP）',
+'交接材料：访谈记录、已配资源、群与联系人',
+'平台归档：卡片备注转出原因与承接方']},
+'PoC完成':{goal:'验收通过，完成归档与转化',items:[
+'验收结论：核心指标达标，测试报告归档',
+'性能数据与 Grafana 监控截图归档',
+'后续转化：转正式商务 / 持续跟进，记录下一步动作']}
+};
+
+function renderSop(){
+  const st=state.stage;
+  if(!st||!SOP[st]){$('#sopPanel').innerHTML='';return;}
+  const s=SOP[st];
+  $('#sopPanel').innerHTML=`<div class="sop">
+    <div class="sop-h"><span class="t">阶段 SOP · ${esc(st)}</span><span class="g">目标：${esc(s.goal)}</span><span class="x" id="sopX">收起 ×</span></div>
+    <div class="sop-list">${s.items.map((it,i)=>`<div class="sop-item"><span class="n">${i+1}</span><span>${esc(it)}</span></div>`).join('')}</div>
+    ${s.link?`<a class="btn-out sop-link" href="${s.link}" target="_blank">${esc(s.linkText)}</a>`:''}
+  </div>`;
+  $('#sopX').onclick=()=>{state.stage=null;renderAll();};
+}
+
+/* ===== 状态与渲染 ===== */
+
+const state = {stage:null, pri:null, itv:null};
+let lastCheck={};
+function snapFor(name){
+  const keys=Object.keys(SNAP).filter(k=>k!=='_ts');
+  const k=keys.find(k=>name===k)||keys.find(k=>String(name).indexOf(k)===0)||keys.find(k=>k.indexOf(name)===0);
+  return k?SNAP[k]:null;
+}
+function akWarnHTML(){return getAk()?'':'<div class="akwarn"><b>本次结算用的是快照（未配置 Key）。</b>代金券余额、折扣率、配额可能已过期，下面勾选结果仅供参考，请点「数据源」填你自己的双子 Access Key 后重新查询。</div>';}
+function getAk(){try{return localStorage.getItem('poc_duo_ak')||'';}catch(e){return '';}}
+function setAk(v){try{if(v)localStorage.setItem('poc_duo_ak',v);else localStorage.removeItem('poc_duo_ak');}catch(e){}}
+async function livePull(name){
+  const ak=getAk();if(!ak)return null;
+  try{
+    const r=await fetch('https://duo.paigod.work/api/crm/customer-statistics/dashboards/query',
+      {method:'POST',headers:{'X-Duo-Device-Key':ak,'X-Duo-Access-Key':ak,'Content-Type':'application/json'},
+       body:JSON.stringify({keyword:name,window_days:7})});
+    if(!r.ok)return null;
+    const j=await r.json();
+    const items=((j.data||{}).items)||[];
+    const it=items.find(x=>((x.customer||{}).customer_name||'')===name)||items[0];
+    if(!it)return null;
+    const vs=((it.vouchers)||[]).filter(v=>v.status==='valid');
+    const bal=vs.reduce((s,v)=>s+(parseFloat(v.balance_yuan)||0),0);
+    const tot=vs.reduce((s,v)=>s+(parseFloat(v.original_value_yuan)||0),0);
+    const dm={};
+    (((it.consumption)||{}).models||[]).forEach(m=>{
+      const rt=parseFloat(m.current_discount_rate);
+      if(!isNaN(rt)&&rt>0&&rt<1)dm[m.model_name]=Math.round((1-rt)*100);
+    });
+    const cf=((it.profile)||{}).company_certificate||'';
+    return {bal:bal,tot:tot,n:vs.length,dm:dm,cert:cf,at:new Date().toLocaleString('zh-CN',{hour12:false})};
+  }catch(e){return null;}
+}
+function mNorm(s){return String(s||'').toLowerCase().split('/').pop().replace(/[\s_]/g,'');}
+function dmHit(dm,m){if(m in dm)return dm[m];const n=mNorm(m);const k=Object.keys(dm).find(x=>mNorm(x)===n);return k?dm[k]:undefined;}
+function modelList(i){
+  const rows=qRows(i).map(r=>(r.model||'').trim()).filter(Boolean);
+  if(rows.length)return [...new Set(rows)];
+  const t=(getDraft(i)['测试模型清单']||DATA[i]['测试模型清单']||'').trim();
+  return t?[...new Set(t.split(/[、,，\s\/]+/).filter(Boolean))]:[];
+}
+function ckResHTML(i){
+  const r=lastCheck[i];if(!r)return '';
+  return '<div class="ckrt">查询结果<span>'+esc(r._src||('快照 '+(SNAP._ts||'')))+'</span></div>'
+    +Object.keys(r).filter(k=>k!=='_src').map(k=>'<div class="ckr'+(r[k].v?' ok':'')+'"><b>'+esc(k)+'</b><span>'+esc(r[k].txt)+'</span></div>').join('');
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function myCSM(){try{return localStorage.getItem('poc_who')||'';}catch(e){return '';}}
+function csmList(){return [...new Set(DATA.map(r=>r['CSM']).filter(Boolean))];}
+function merged(){const who=myCSM();const all=DATA.map((r,i)=>{const d=getDraft(i);const o=Object.assign({_idx:i},r);Object.keys(d).forEach(k=>{if(k!='_t'&&k.indexOf('_manual_')!==0)o[k]=d[k];});CHECKS.forEach(c=>{if(!d['_manual_'+c])o[c]=(r[c]===true||d[c]===true);});return o;});return who?all.filter(o=>(o['CSM']||'')===who):all;}
+const stageCount = st=>merged().filter(r=>r['当前阶段']===st).length;
+
+function renderKpis(){
+  const keyN=merged().filter(r=>r['优先级']=='重点客户').length;
+  const pend=stageCount('待研判');
+  const itv=merged().filter(r=>r['访谈状态']=='未开始'||r['访谈状态']=='进行中').length;
+  const poc=merged().filter(r=>['资源与账号准备','内部自测','客户测试中'].includes(r['当前阶段'])).length;
+  const done=merged().filter(r=>r['访谈状态']=='已完成').length;
+  const ks=[
+    {lab:'PoC 客户总数',num:merged().length,sub:'双子自动同步累计',kc:'linear-gradient(90deg,#4f7cff,#8b5cf6)',act:{pri:null}},
+    {lab:'重点客户',num:keyN,sub:'需优先排期保障',kc:'#f5c451',act:{pri:'重点客户'}},
+    {lab:'待研判',num:pend,sub:'按六类框架走研判',kc:'#8b5cf6',act:{stage:'待研判'}},
+    {lab:'访谈未完成',num:itv,sub:'深度访谈模板待推进',kc:'#60a5fa',act:{itv:1}},
+    {lab:'访谈已完成',num:done,sub:'进入方案预评估',kc:'#34d399',act:{itv:2}}
+  ];
+  $('#kpis').innerHTML=ks.map((k,i)=>{
+    const on=(k.act.pri!=null&&state.pri==k.act.pri)||(k.act.stage!=null&&state.stage==k.act.stage)||(k.act.itv!=null&&state.itv==k.act.itv);
+    return `<div class="kpi${on?' on':''}" data-i="${i}"><div class="lab"><span>${k.lab}</span></div><div class="num" style="${k.kc.startsWith('linear')?'background:'+k.kc+';-webkit-background-clip:text;background-clip:text;color:transparent':'color:'+k.kc}">${k.num}</div><div class="sub"><span>${k.sub}</span></div></div>`;
+  }).join('');
+  document.querySelectorAll('.kpi').forEach(el=>el.onclick=()=>{
+    const a=ks[+el.dataset.i].act;
+    const wasOn=(a.pri!=null&&state.pri==a.pri)||(a.stage!=null&&state.stage==a.stage)||(a.itv!=null&&state.itv==a.itv);
+    state.stage=null;state.pri=null;state.itv=null;
+    if(!wasOn){
+      if(a.stage!=null) state.stage=a.stage;
+      if(a.pri!=null) state.pri=a.pri;
+      if(a.itv!=null) state.itv=a.itv;
+    }
+    renderAll();
+  });
+}
+
+function renderPipe(){
+  $('#pipe').innerHTML=STAGES.map((st,i)=>{
+    const c=stageCount(st), n=merged().filter(r=>r['当前阶段']===st).length;
+    return `<div class="stage${c>0?' hot':''}${c==0?' dim':''}${state.stage==st?' on':''}" data-st="${esc(st)}">
+      <div class="no"><span>STEP ${String(i+1).padStart(2,'0')}</span></div>
+      <div class="nm"><span>${esc(st)}</span></div>
+      <div class="ct"><span>${c}</span></div>
+      <div class="chips">${n? merged().filter(r=>r['当前阶段']===st).slice(0,3).map(r=>`<span class="chip">${esc(r['客户名称'].length>10?r['客户名称'].slice(0,10)+'…':r['客户名称'])}</span>`).join(''):''}</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.stage').forEach(el=>el.onclick=()=>{state.stage=state.stage==el.dataset.st?null:el.dataset.st;renderAll();});
+}
+
+function filtered(){
+  return merged().filter(r=>{
+    if(state.stage && r['当前阶段']!==state.stage) return false;
+    if(state.pri && r['优先级']!==state.pri) return false;
+    if(state.itv==1 && !(r['访谈状态']=='未开始'||r['访谈状态']=='进行中')) return false;
+    if(state.itv==2 && r['访谈状态']!='已完成') return false;
+    return true;
+  });
+}
+
+function renderFilters(){
+  const who=myCSM();
+  const opts=`<option value="">全部客户</option>`+csmList().map(c=>`<option value="${esc(c)}"${who===c?' selected':''}>${esc(c)}</option>`).join('');
+  const whoBar=`<span class="whobox"><span class="wholab">我的身份</span><select id="whoSel">${opts}</select><span class="whonote${who?'':' warn'}">${who?'仅显示 '+esc(who)+' 的客户':'未选择身份，当前显示全部客户'}</span></span>`;
+  const f=[{l:'全部客户',k:'pri',v:null},{l:'重点客户',k:'pri',v:'重点客户'},{l:'普通客户',k:'pri',v:'普通客户'},{l:'访谈未完成',k:'itv',v:1}];
+  let html=whoBar+f.map(o=>`<button class="fbtn${o.k=='pri'&&state.pri==o.v?' on':''}${o.k=='itv'&&state.itv==o.v?' on':''}" data-k="${o.k}" data-v="${o.v}">${o.l}</button>`).join('');
+  if(state.stage||state.pri||state.itv) html+=`<span class="fclear" id="fclear">清除筛选 ×</span>`;
+  $('#filters').innerHTML=html;
+  document.querySelectorAll('.fbtn').forEach(el=>el.onclick=()=>{
+    const k=el.dataset.k,v=el.dataset.v==='null'?null:el.dataset.v;
+    if(k=='pri') state.pri=(state.pri==v)?null:v;
+    if(k=='itv') state.itv=(state.itv==v)?null:v;
+    renderAll();
+  });
+  const ws=$('#whoSel');if(ws)ws.onchange=()=>{try{localStorage.setItem('poc_who',ws.value);}catch(e){}renderAll();};
+  const fc=$('#fclear'); if(fc) fc.onclick=()=>{state.stage=state.pri=state.itv=null;renderAll();};
+}
+
+function cardHTML(r,idx){
+  const key=r['优先级']=='重点客户';
+  const lv=(r['预测等级']||'').split(' ')[0];
+  const CL=checksFor(r['渠道']);
+  const ck=CL.map(c=>`<span class="ck${r[c]?' ok':''}" title="${esc(ckLabel(c))}">${r[c]?'✓':CL.indexOf(c)+1}</span>`).join('');
+  const its=r['访谈状态']||'未开始';
+  const pill=its=='已完成'?'done':(its=='进行中'?'doing':'todo');
+  const okN=CL.filter(c=>r[c]).length;
+  const inp=r['是否进入客户PoC'];
+  const curStage=r['当前阶段']||'待研判';
+  const stIdx=Math.max(0,STAGES.indexOf(curStage));
+  const stbar=STAGES.map((s,si)=>`<i class="${si<stIdx?'past':(si==stIdx?'cur':'')}" title="${esc(s)}"></i>`).join('');
+  return `<div class="card" data-idx="${idx}" style="cursor:pointer" title="点击进入工作区">
+    <div class="top">
+      ${lv?`<span class="lvl">${esc(lv)}</span>`:''}<select class="cardPri ${key?'priKey':'priNorm'}" data-idx="${idx}" title="点击直接修改优先级"><option${key?' selected':''}>重点客户</option><option${key?'':' selected'}>普通客户</option></select>
+      <span class="name" title="${esc(r['客户名称'])}">${esc(r['客户名称'])}</span>
+      <select class="cardStage" data-idx="${idx}" title="点击直接修改当前阶段">${STAGES.map(s=>`<option${curStage==s?' selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="starline"><button class="starAlign${r['与销售对齐目标']?' on':''}" data-idx="${idx}" title="与销售对齐目标：点击标注/取消"><span class="star">${r['与销售对齐目标']?'★':'☆'}</span><span class="satxt">与销售对齐目标</span></button>${(r['业务场景']||r['需求背景'])?`<span class="scene">${esc(r['业务场景']||r['需求背景'])}</span>`:''}</div>
+    <div class="meta">
+      <div><span><span class="k">归属销售</span>${esc(r['归属销售']||'—')}</span></div>
+      <div><span><span class="k">绑定时间</span>${esc(r['绑定时间']||'—')}</span></div>
+      <div><span><span class="k">接入时间</span>${daysSince(r['绑定时间'])}</span></div>
+      <div><span><span class="k">客户群</span>${esc(r['飞书群']||'暂无')}</span></div>
+    </div>
+    ${r['研判要点']?`<div class="point"><span>研判要点：${esc(r['研判要点'])}</span></div>`:''}
+    ${r['下一步动作']?`<div class="next"><span class="ic">→</span><span>${esc(r['下一步动作'])}</span></div>`:''}
+    <div class="foot">
+      <span class="pill ${pill}"><span>访谈 · ${esc(its)}</span></span>
+      ${inp&&inp!='待定'?`<span class="pill ${inp=='是'?'done':'todo'}"><span>进入PoC · ${esc(inp)}</span></span>`:''}
+      <span class="cklab"><span>启动检查 ${okN}/${CL.length}</span></span>
+      <span class="checks">${ck}</span>
+    </div>
+    <div class="finalrow"><span class="fl">终态选择</span><button class="fbtn2${curStage=='PoC完成'?' onDone':''}" data-idx="${idx}" data-way="PoC完成" title="验收通过，完成归档">✓ PoC完成</button></div>
+    <div class="stbar">${stbar}</div>
+    <div style="margin-top:8px;font-size:11px;color:var(--txt3);display:flex;justify-content:space-between"><span>阶段 ${stIdx+1}/${STAGES.length} · ${esc(curStage)}（与上方流转管线同步）</span><span style="color:#9ec5ff">进入工作区 →</span></div>
+  </div>`;
+}
+
+function renderGrid(){
+  const list=filtered().sort((a,b)=>(b['优先级']=='重点客户')-(a['优先级']=='重点客户'));
+  $('#cntLab').textContent=`当前展示 ${list.length} / ${merged().length} 家`;
+  $('#grid').innerHTML=list.length?list.map(r=>cardHTML(r,r._idx)).join(''):`<div class="empty"><span>该筛选条件下暂无客户，点击「清除筛选」查看全部</span></div>`;
+  document.querySelectorAll('#grid .card').forEach(el=>el.onclick=()=>{location.hash='#/c/'+el.dataset.idx;});
+  document.querySelectorAll('#grid .cardPri').forEach(el=>{
+    el.onclick=e=>e.stopPropagation();
+    el.onchange=e=>{e.stopPropagation();setDraft(+el.dataset.idx,'优先级',el.value);renderAll();};
+  });
+  document.querySelectorAll('#grid .cardStage').forEach(el=>{
+    el.onclick=e=>e.stopPropagation();
+    el.onchange=e=>{e.stopPropagation();setDraft(+el.dataset.idx,'当前阶段',el.value);renderAll();};
+  });
+  document.querySelectorAll('#grid .starAlign').forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();const i=+el.dataset.idx;setDraft(i,'与销售对齐目标',valOf(i,'与销售对齐目标')!==true);renderAll();};
+  });
+  document.querySelectorAll('#grid .fbtn2').forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();const i=+el.dataset.idx;const w=el.dataset.way;setDraft(i,'处理方式',w);setDraft(i,'当前阶段',w==='转出'?'转出':'PoC完成');renderAll();};
+  });
+}
+
+document.addEventListener('DOMContentLoaded',function(){const sb=document.getElementById('syncBtn');if(sb)sb.addEventListener('click',function(){
+const txt='【双子客户同步】请立即从双子系统（客户分配通知）拉取最新客户数据，与 PoC 平台 DATA 比对（源文件 index.html）：\n1. 已有客户：仅补充/更新有变化的字段，不要覆盖我已手动修改的内容；\n2. 新客户：判重后追加到 DATA，字段结构沿用现有客户记录；\n3. 更新页头"数据更新于"时间为当前时间，重新发布上线；\n4. 对新客户按既有流程提醒归属销售建群，并拉我和 CSM 服务助手、小易工单系统两个机器人进群；\n5. 全程直接调接口查询，不要操作我的本地浏览器；完成后汇总本次新增/更新了哪些客户。';
+navigator.clipboard.writeText(txt).then(()=>{sb.textContent='✓ 已复制，发给豆包同步';setTimeout(()=>{sb.innerHTML='↻ 更新';},3000);}).catch(()=>{alert('复制失败，请重试');});});});
+function daysSince(t){if(!t)return '—';const d=new Date(String(t).replace(/-/g,'/'));if(isNaN(d))return '—';const days=Math.floor((Date.now()-d.getTime())/86400000);return (days<0?0:days)+'天';}
+function renderAll(){renderKpis();renderPipe();renderSop();renderFilters();renderGrid();}
+/* ===== 客户工作区 ===== */
+const MODS=[
+ {key:'需求访谈',goal:'已自动带入客户 PoC 申请描述，其余由你补充，全部非必填',prefill:true,sop:'需求访谈',fields:[
+   {k:'业务场景',t:'textarea',ph:'客户用来做什么产品/功能，面向谁'},
+   {k:'模型功能要求',t:'text',ph:'工具调用 / JSON 输出 / 长上下文 / 多模态…'},
+   {k:'性能要求',t:'text',ph:'TTFT / E2E / TPS 预期值与并发'},
+   {k:'量级预估',t:'text',ph:'日均请求数 / TPM'},
+   {k:'PoC周期与验收标准',t:'textarea',ph:'起止时间 + 通过指标阈值'},
+   {k:'访谈状态',t:'select',opts:['未开始','进行中','已完成']}]},
+ {key:'方案预评估',goal:'评估测试要求合理性，由你补充，非必填',sop:'方案预评估',fields:[
+   {k:'要求合理性',t:'select',opts:['','合理可直接自测','基本合理需补条件','当前不合理']},
+   {k:'是否进入客户PoC',t:'select',opts:['待定','是','否']}]},
+ {key:'资源与账号准备',goal:'8 项检查全绿再通知客户开测',checks:true,sop:'资源与账号准备'},
+ {key:'内部自测',goal:'自己先跑通再让客户复测，记录非必填',sop:'内部自测',fields:[
+   {k:'自测渠道',t:'text',ph:'测试渠道与资源说明'},
+   {k:'自测记录',t:'textarea',ph:'可用性 → 功能 → 性能 逐级结果；报告六部分：结论/条件/指标/功能/差异风险/下一步建议'}]},
+ {key:'客户测试中',goal:'保障期盯住调用与监控，记录非必填',sop:'客户测试中',fields:[
+   {k:'监控链接',t:'text',ph:'该客户 Grafana 大盘链接（带 CustomerUUID）',monitor:true},
+   {k:'保障记录',t:'textarea',ph:'保障期问题与处理记录'}]},
+ {key:'验收归档',goal:'用数据说话形成验收结论，均非必填',sop:'验收归档',fields:[
+   {k:'PoC结果',t:'select',opts:['未开始','进行中','成功','失败']},
+   {k:'验收结论',t:'textarea',ph:'测试概况与核心结论'},
+   {k:'性能数据',t:'textarea',ph:'TTFT / E2E / TPS / TPM / 错误率（可贴监控截图说明）'},
+   {k:'风险与竞争对比',t:'textarea'},
+   {k:'下一步动作',t:'text',ph:'转正式商务 / 继续观察 / 关闭'}]},
+ {key:'PoC完成归档',goal:'验收通过后完成归档，自动同步当前阶段为「PoC完成」',fields:[
+   {k:'处理方式',t:'select',opts:['','PoC完成']},
+   {k:'归档说明',t:'textarea',ph:'填写验收结论、归档材料清单；选择处理方式后当前阶段自动同步为「PoC完成」'}]}
+];
+
+const DRAFT_MIG={'需与销售对齐':'与销售对齐目标','账号已认证':'账号认证','白名单已加':'折扣配置'};
+function getDraft(i){try{const d=JSON.parse(localStorage.getItem('poc_draft_'+i)||'{}');let ch=false;Object.keys(DRAFT_MIG).forEach(o=>{if(o in d){const n=DRAFT_MIG[o];if(!(n in d))d[n]=d[o];delete d[o];ch=true;}});if(d['当前阶段']==='已回退'||d['当前阶段']==='已转出'){d['当前阶段']='转出';ch=true;}if(d['处理方式']==='回退'){d['处理方式']='转出';ch=true;}if(ch)localStorage.setItem('poc_draft_'+i,JSON.stringify(d));return d;}catch(e){return {};}}
+function setDraft(i,k,v){const d=getDraft(i);d[k]=v;d._t=Date.now();try{localStorage.setItem('poc_draft_'+i,JSON.stringify(d));}catch(e){}}
+function valOf(i,k){const d=getDraft(i);if(CHECKS.indexOf(k)>=0&&!d['_manual_'+k])return DATA[i][k]===true||d[k]===true;if(k in d)return d[k];const v=DATA[i][k];return v==null?'':v;}
+
+function qRows(i){const d=getDraft(i);let v=d['量级明细'];if(!Array.isArray(v)){const dv=DATA[i]['量级明细'];v=Array.isArray(dv)?dv:[];}if(!v.length)return [{model:'',rpm:'30',tpm:'50000000'}];return v.map(r=>({model:r.model||'',rpm:r.rpm===''||r.rpm==null?'30':r.rpm,tpm:r.tpm===''||r.tpm==null?'50000000':r.tpm}));}
+function qSummary(rows){return rows.filter(r=>r.model).map(r=>(r.model||'（未填模型）')+' RPM '+(r.rpm||'0')+' / TPM '+(r.tpm||'0')).join('；');}
+function qTotals(rows){let rpm=0,tpm=0;rows.filter(r=>r.model).forEach(r=>{rpm+=parseFloat(r.rpm)||0;tpm+=parseFloat(r.tpm)||0;});return {rpm:rpm,tpm:tpm};}
+function qSetRows(i,rows){setDraft(i,'量级明细',rows);setDraft(i,'量级预估',qSummary(rows));}
+function qboxHTML(i){const rows=qRows(i);const list=rows;const t=qTotals(rows);return `<div class="qbox" id="qbox">${list.map((rw,ri)=>`<div class="qrow"><input class="qm" data-qr="${ri}" data-qf="model" placeholder="模型名，如 deepseek-v3" value="${esc(rw.model)}"><input class="qn" data-qr="${ri}" data-qf="rpm" placeholder="RPM" inputmode="numeric" value="${esc(rw.rpm)}"><input class="qn" data-qr="${ri}" data-qf="tpm" placeholder="TPM" inputmode="numeric" value="${esc(rw.tpm)}"><button type="button" class="qdel" data-qdel="${ri}" title="删除该模型行">−</button></div>`).join('')}<div class="qfoot"><button type="button" class="qadd" id="qAdd">＋ 添加模型</button><button type="button" class="qadd" id="qFetch" title="复制指令，发给豆包即从客户群公告/群消息识别模型并填入清单">⟳ 从群识别</button><span class="qsum" id="qSum">合计 RPM ${t.rpm} / TPM ${t.tpm}</span></div></div>`;}
+function qUpdateSum(i){const el=document.querySelector('#qSum');if(el){const t=qTotals(qRows(i));el.textContent='合计 RPM '+t.rpm+' / TPM '+t.tpm;}}
+function fieldHTML(i,f){
+  if(f.k==='量级预估')return `<div class="frow"><label>模型清单+量级 RPM / TPM</label>${qboxHTML(i)}</div>`;
+  const v=valOf(i,f.k);
+  const lab=`<label>${esc(f.k)}<span class="opt">非必填</span></label>`;
+  if(f.t==='textarea')return `<div class="frow">${lab}<textarea data-k="${esc(f.k)}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea></div>`;
+  if(f.t==='select'){let extra='';if(f.k==='是否进入客户PoC'){const rv=valOf(i,'不进入原因');extra=`<div class="frow" id="noReasonRow"><label>不进入原因<span class="opt">选“否”时必填，其他情况可不填</span></label><textarea data-k="不进入原因" placeholder="例如：TPM 量级远超 L5 承接范围 / 客户仅比价非真实需求">${esc(rv)}</textarea></div>`;}if(f.k==='要求合理性'){const iv=valOf(i,'不合理原因');extra+=`<div class="frow" id="irReasonRow"><label>不合理原因<span class="opt">选“当前不合理”时必填，其他情况可不填</span></label><textarea data-k="不合理原因" placeholder="说明哪里不合理，例如：要求折扣远超红线 / 量级与场景不匹配">${esc(iv)}</textarea></div>`;}return `<div class="frow">${lab}<select data-k="${esc(f.k)}">${f.opts.map(o=>`<option value="${esc(o)}"${String(v)===o?' selected':''}>${esc(o||'（未选择）')}</option>`).join('')}</select></div>`+extra;}
+  const mon=f.monitor?`<button type="button" class="abtn plain" id="monBtn" style="margin-top:8px">打开监控大盘 ↗</button>`:'';
+  return `<div class="frow">${lab}<textarea class="ta1" rows="1" data-k="${esc(f.k)}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>${mon}</div>`;
+}
+
+function renderDetail(i){
+  const r=DATA[i];if(!r){location.hash='#/';return;}
+  const key=valOf(i,'优先级')=='重点客户';
+  const stageOpts=STAGES.map(s=>`<option${valOf(i,'当前阶段')===s?' selected':''}>${s}</option>`).join('');
+  const mods=MODS.map((m,mi)=>{
+    let inner='';
+    if(m.prefill){
+      inner+=`<div class="prefill"><div class="lab">客户需求背景（自动带入自「双子客户分配通知」，只读）</div><div class="txt">${esc(r['需求背景']||'（双子卡片未提供描述）')}</div>${r['研判要点']?'<div class="pthink">研判要点：'+esc(r['研判要点'])+'</div>':''}</div>`;
+    }
+    if(m.checks){
+      const chan=valOf(i,'渠道')||'PPIO';
+      const CL=checksFor(chan);
+      inner+=`<div class="frow"><label>渠道<span class="opt">仅纯 Novita 无需账号认证；PPIO 及双账号都需查询实名</span></label><select data-k="渠道">${['PPIO','PPIO+Novita','Novita'].map(o=>`<option${chan===o?' selected':''}>${o}</option>`).join('')}</select></div>`;
+      inner+=`${akWarnHTML()}<div class="ckallrow"><button class="ckquery" id="ckQuery" type="button" title="实时查询：先用本机保存的双子 AK 现查，接口不通再用最近一次核对快照">⟳ 查询（实时）</button><button class="ckquery" id="ckAk" type="button" style="background:transparent;border:1px solid var(--line);color:var(--txt2)">⚙ 数据源</button><span class="cknote">${chan==='Novita'?'（纯 Novita 无需账号认证；点击查询：复制指令发给豆包，自动核查各项并回写）':'（点击查询：复制指令发给豆包，自动核查各项是否已配置并回写；UUID就绪与账号认证平时也会自动识别）'}</span></div><div class="ckgrid">${CL.map(c=>{const on=valOf(i,c)===true;return `<label class="ckitem${on?' ok':''}"><input type="checkbox" data-k="${c}"${on?' checked':''}><span>${esc(ckLabel(c))}</span></label>`;}).join('')}</div><div class="ckres" id="ckres">${ckResHTML(i)}</div>`;
+    }else{
+      inner+=m.fields.map(f=>fieldHTML(i,f)).join('');
+    }
+    if(m.sop&&SOP[m.sop]){const chanNow=valOf(i,'渠道')||'PPIO';const sopItems=SOP[m.sop].items.filter(it=>!(chanNow==='Novita'&&it.indexOf('账号认证')===0));inner+=`<details class="sopmini"><summary>SOP 要点</summary><ul>${sopItems.map(it=>`<li>${esc(it)}</li>`).join('')}</ul></details>`;}
+    return `<div class="module" id="mod${mi}"><h3><span class="sq"></span><span>${m.key}</span></h3><div class="goal">${esc(m.goal)}</div>${inner}</div>`;
+  }).join('');
+  $('#detailView').innerHTML=`
+    <div class="dsticky"><span class="dback" id="dback">← 返回作战看板</span>
+    <div class="dhead"><select id="dPri" class="${key?'priKey':'priNorm'}" title="客户优先级，可直接修改"><option${key?' selected':''}>重点客户</option><option${key?'':' selected'}>普通客户</option></select><span class="nm">${esc(r['客户名称'])}</span><span class="lvl">${esc((r['预测等级']||'').split(' ')[0])}</span>
+      <select id="dStage" title="当前阶段">${stageOpts}</select></div>
+    </div>
+    <div class="dmeta"><span><b>需求</b>${esc(r['需求背景']||'—')}</span><span><b>联系人</b>${esc(r['联系人']||'—')}</span><span><b>地区</b>${esc(r['地区']||'—')}</span><span><b>销售</b>${esc(r['归属销售']||'—')}</span><span><b>群</b>${esc(r['飞书群']||'—')}</span><span><b>绑定</b>${esc(r['绑定时间']||'—')}</span><span><b>审批单</b>${esc(r['CSM审批单']||'—')}</span></div>
+    <div class="modnav">${MODS.map((m,mi)=>`<span class="mchip" data-m="${mi}">${m.key}</span>`).join('')}</div>
+    <div class="dbar"><span>补充内容全部非必填，修改即自动保存到本机浏览器；要正式发布到平台（团队可见），点底部复制后发给豆包即可写入</span><span class="save" id="saveTip"></span></div>
+    ${mods}
+    <div class="dactions">
+      <button class="abtn" id="copyDraft">复制该客户补充内容（发给豆包正式发布）</button>
+      <span class="copyTip" id="copyTip"></span>
+    </div>`;
+$('#dback').onclick=()=>{location.hash='#/';};
+  document.querySelectorAll('.mchip').forEach(el=>el.onclick=()=>{document.getElementById('mod'+el.dataset.m).scrollIntoView({behavior:'smooth',block:'start'});});
+  $('#dStage').onchange=e=>{setDraft(i,'当前阶段',e.target.value);if(e.target.value==='转出'||e.target.value==='PoC完成'){const way=e.target.value==='转出'?'转出':'PoC完成';setDraft(i,'处理方式',way);const sel=dv.querySelector('select[data-k="处理方式"]');if(sel)sel.value=way;}tipSaved();};
+  $('#dPri').onchange=e=>{setDraft(i,'优先级',e.target.value);e.target.className=e.target.value=='重点客户'?'priKey':'priNorm';tipSaved();};
+
+  const dv=$('#detailView');
+  function autoTa(el){el.style.height='auto';el.style.height=Math.max(38,el.scrollHeight+2)+'px';}
+  dv.querySelectorAll('textarea').forEach(t=>{autoTa(t);t.addEventListener('input',()=>autoTa(t));});
+  function tipSaved(){const t=new Date();$('#saveTip').textContent='已自动保存到本机 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0');}
+  dv.oninput=e=>{const qf=e.target.dataset?e.target.dataset.qf:null;if(qf){const ri=+e.target.dataset.qr;const rows=qRows(i);while(rows.length<=ri)rows.push({model:'',rpm:'30',tpm:'50000000'});rows[ri][qf]=e.target.value;qSetRows(i,rows);qUpdateSum(i);tipSaved();return;}const k=e.target.dataset?e.target.dataset.k:null;if(!k)return;const v=e.target.type==='checkbox'?e.target.checked:e.target.value;setDraft(i,k,v);if(e.target.type==='checkbox')setDraft(i,'_manual_'+k,true);if(k==='是否进入客户PoC'){const nr=document.getElementById('noReasonRow');if(nr)nr.style.borderLeft=(v==='否')?'3px solid #fbbf24':'';if(v==='否'&&nr){const t=nr.querySelector('textarea');if(t)t.focus();}}if(k==='要求合理性'){const ir=document.getElementById('irReasonRow');if(ir)ir.style.borderLeft=(v==='当前不合理')?'3px solid #fbbf24':'';if(v==='当前不合理'&&ir){const t=ir.querySelector('textarea');if(t)t.focus();}}if(k==='渠道'){renderDetail(i);tipSaved();return;}if(k==='处理方式'&&(v==='转出'||v==='PoC完成')){const st=v==='转出'?'转出':'PoC完成';setDraft(i,'当前阶段',st);const ds=$('#dStage');if(ds)ds.value=st;}if(e.target.type==='checkbox')e.target.closest('.ckitem').classList.toggle('ok',e.target.checked);tipSaved();};
+  dv.onchange=dv.oninput;
+  dv.onclick=e=>{const t=e.target;if(t.id==='qFetch'){const txt='【模型清单群识别】客户：'+r['客户名称']+'\n请读取该客户群的群公告和近期群消息，提取客户明确提到要测试/使用的模型名，写回 PoC 平台 DATA（源文件 index.html）该客户的「量级明细」数组：\n1. 已有行不要改动（保留我手动填的模型和 RPM/TPM），只追加新识别到的模型行；\n2. 新行 RPM/TPM：群里有明确数字就按群里填，没有就默认 RPM=30、TPM=50000000；\n3. 同步更新「量级预估」汇总文本并重新发布；\n4. 全程直接调接口，不要操作我的本地浏览器；完成后汇总识别到哪些模型，识别不到就明说，不要编造。';navigator.clipboard.writeText(txt).then(()=>{t.textContent='✓ 已复制，发给豆包识别';setTimeout(()=>{t.innerHTML='⟳ 从群识别';},3000);}).catch(()=>{alert('复制失败，请重试');});return;}if(t.id==='qAdd'){const rows=qRows(i);rows.push({model:'',rpm:'30',tpm:'50000000'});qSetRows(i,rows);const nb=qboxHTML(i);document.querySelector('#qbox').outerHTML=nb;tipSaved();return;}if(t.dataset&&t.dataset.qdel!==undefined){const rows=qRows(i);rows.splice(+t.dataset.qdel,1);qSetRows(i,rows);document.querySelector('#qbox').outerHTML=qboxHTML(i);tipSaved();}};
+  const qb=dv.querySelector('#ckQuery');
+  if(qb)qb.onclick=()=>{
+    const dk=getDraft(i);CHECKS.forEach(c=>{delete dk['_manual_'+c];if(dk[c]===false)delete dk[c];});localStorage.setItem('poc_draft_'+i,JSON.stringify(dk));renderDetail(i);
+    const chan=valOf(i,'渠道')||'PPIO';
+    const items=checksFor(chan);
+    const txt='【启动检查自动查询】客户：'+r['客户名称']+'；渠道：'+chan+'\n请一次性把该客户以下全部启动检查项一起查询（能查的一项都不要漏，不要只查其中几项），逐项给出结果（已配置/未配置/无法确认及原因），把结果写回 PoC 平台 DATA（源文件 index.html 中该客户记录）并发布，最后汇总每项查询结果给我，最终以我的手动修改为准：\n'
+      +items.map((c,n)=>{
+        if(c==='UUID就绪')return (n+1)+'. UUID就绪：优先读该客户群公告获取 UUID——lark-cli api GET /open-apis/docx/v1/chats/<群chat_id>/announcement/blocks 提取 ppio:/novita: 后的 UUID（docx 公告必须用这个新接口，旧 announcement 接口读不了）；公告没有再用 Customer 360 API 按客户名查 accounts（AK 读 本地配置文件或环境变量，不要把 AK 写进网页）；都查不到就说明，不要编造';
+        if(c==='账号认证')return (n+1)+'. 账号认证（PPIO 及 PPIO+Novita 双账号都需要）：优先尝试 Mac 上 curl 直接查双子接口；查不到就把该客户 PPIO UUID 发给用户请其手动在双子平台确认「实名状态」，不要操作用户的本地浏览器，不要编造；用户确认个人/企业认证后勾选';
+        if(c==='测试金到位')return (n+1)+'. 测试金到位：用 Customer 360 API 查 finance.voucher_balance_yuan，代金券余额>0 则勾选';
+        if(c==='折扣配置')return (n+1)+'. 折扣配置：模型以该客户「模型清单+量级」中填写的模型为基准（DATA 该客户「量级明细」数组的 model 列，为空则按全量消费模型判断），用 Customer 360 API 查 consumption.current_discounts 与 models[].current_discount_rate，对清单内每个模型逐一核对：清单模型均有折扣（discount_rate<1）才勾选并注明各模型折扣率；仅部分模型有折扣则不勾选，结果中注明进度（如 3/5 模型已配）；无折扣不勾选';
+        if(c==='调度策略')return (n+1)+'. 调度策略：确认该客户的测试渠道与调度策略是否已配置（渠道按该客户「渠道」字段：PPIO / Novita / PPIO+Novita；核对定向优先调度、资源路线是否已按需配置），已配置且与渠道一致才勾选，查不到或无法确认就不勾选并说明';
+        if(c==='Quota配置（TPM/RPM）')return (n+1)+'. Quota配置（BPM/TPM/RPM）：模型以该客户「模型清单+量级」中填写的模型为基准（DATA 该客户「量级明细」数组的 model 列，为空则按全量消费模型判断），用 Customer 360 API 查 profile.quota_level 与 accounts 状态，核对各模型的 RPM / TPM / BPM 配额是否覆盖清单所需：覆盖才勾选并注明各模型 RPM/TPM/BPM 数值；覆盖不全注明缺口（缺哪些模型）；不确定就不勾选并说明';
+        if(c==='监控配置')return (n+1)+'. 监控配置（信控、质量）：模型以该客户「模型清单+量级」中填写的模型为基准（DATA 该客户「量级明细」数组的 model 列，为空则按全量消费模型判断），用 Customer 360 API 查 window_days=7 的 consumption.models，对清单内每个模型逐一核对 has_consumption / daily_points：清单模型近 7 天均有消费才勾选；仅部分模型有消费则不勾选并注明进度（如 2/4 模型有调用）；无消费不勾选并注明「近 7 天无调用量」；全程不要打开用户的浏览器';
+        if(c==='调用文档已发送')return (n+1)+'. 调用文档已发送：查该客户群消息是否已发送过 API 调用文档/使用说明，有则勾选';
+        return (n+1)+'. '+c+'：在 Mac Chrome 双子平台（duo.paigod.work）按 UUID 查询是否已配置，已配置则勾选，查不到就不勾选并说明';
+      }).join('\n')
+      +'\n若群中尚未提供 UUID，请先从该客户群公告/群消息识别；查询不到的项保持不勾选并说明原因，不要编造。';
+    navigator.clipboard.writeText(txt).then(()=>{qb.textContent='✓ 已复制，发给豆包自动查询';setTimeout(()=>{qb.innerHTML='⟳ 查询';},3000);$('#saveTip').textContent='查询指令已复制，粘贴发给豆包即自动核查并回写平台';}).catch(()=>{alert('复制失败，请重试');});
+  };
+  const akb=dv.querySelector('#ckAk');
+  if(akb)akb.onclick=()=>openGate();
+  if(qb)qb.onclick=async()=>{
+    const sn=snapFor(r['客户名称']);
+    if(!sn){alert('该客户暂无核对快照，请让豆包刷新一次数据');return;}
+    const chan=valOf(i,'渠道')||'PPIO';
+    qb.disabled=true;const oLbl=qb.textContent;qb.textContent='⟳ 现查中…';
+    const live=await livePull(r['客户名称']);
+    qb.disabled=false;qb.textContent=oLbl;
+    const models=modelList(i);
+    const lv=live||null;
+    const dmCfg=Object.assign({},sn.discountModels||{},lv?lv.dm:{});
+    const snx=Object.assign({},sn,{discountModels:dmCfg});
+    if(lv)snx.voucher={ok:lv.bal>0,note:'实时余额 '+lv.bal.toFixed(2)+' 元（'+lv.n+' 张有效，面额合计 '+lv.tot.toFixed(2)+'）· '+lv.at};
+    if(lv&&lv.cert)snx.verified=true,snx.verifiedNote='企业认证：'+lv.cert;
+    const S=snx;
+    const dm=S.discountModels||{}, qm=S.quotaModels||{};
+    const res={};
+    const uu=sn.uuids||[], gp=sn.groups||[];
+    res['UUID就绪']={v:uu.length>0&&gp.length>0,txt:(uu.length?('UUID：'+uu.join('、')):'未查到 UUID')+'；群：'+(gp.length?gp.join('、'):'未绑定客户群')};
+    if(chan!=='Novita')res['账号认证']={v:S.verified===true,txt:S.verified===true?('已实名 · '+(S.verifiedNote||'')):S.verified===false?('未实名 · '+(S.verifiedNote||'')):('待确认 · '+(S.verifiedNote||'需在用户画像查看实名状态'))};
+    res['测试金到位']={v:!!(S.voucher&&S.voucher.ok===true),txt:(S.voucher&&S.voucher.note)||'未查到代金券'};
+    const qa=S.quota||{};
+    if(!models.length){
+      const dmk=Object.keys(dm);
+      res['折扣配置']=dmk.length
+        ? {v:true,txt:'清单未填；已查到折扣：'+dmk.map(m=>m+' '+dm[m]+'%').join('、')}
+        : {v:false,txt:'清单未填；该账号下未查到折扣配置'};
+      res['Quota配置（TPM/RPM）']=qa.c>0
+        ? {v:true,txt:'清单未填；已配置 '+qa.c+'/'+qa.t+' 个模型配额（RPM '+qa.rpmMin+'–'+qa.rpmMax+'，TPM ≥'+(qa.tpmMin/10000)+' 万）'}
+        : {v:false,txt:'该账号下未查到配额配置'};
+    }else{
+      const miss=models.filter(m=>dmHit(dm,m)===undefined);
+      res['折扣配置']={v:miss.length===0,txt:miss.length===0?('清单模型均有折扣：'+models.map(m=>m+' '+dmHit(dm,m)+'%').join('、')):('未配：'+miss.join('、')+(Object.keys(dm).length?('；已有折扣：'+Object.keys(dm).map(m=>m+' '+dm[m]+'%').join('、')):''))};
+      const rows=qRows(i).filter(x=>x.model), lack=[], soft=[];
+      models.forEach(m=>{
+        const need=rows.find(x=>x.model===m)||{}, q=qm[m];
+        const nr=+(need.rpm||0), nt=+(need.tpm||0);
+        if(!q){
+          if(qa.c>0){soft.push(m+'（该模型未单独查到，按账号 '+qa.c+' 个模型已配配额判定）');}
+          else lack.push(m+'（未配置）');
+          return;
+        }
+        if(nr&&q[0]<nr)lack.push(m+'（RPM '+q[0]+' < 要求 '+nr+'）');
+        else if(nt&&q[1]<nt)lack.push(m+'（TPM '+q[1]+' < 要求 '+nt+'）');
+      });
+      res['Quota配置（TPM/RPM）']=lack.length===0
+        ? {v:true,txt:'清单模型配额均达标：'+models.map(m=>m+' RPM '+(qm[m]?qm[m][0]:'-')+' / TPM '+(qm[m]?qm[m][1]:'-')).join('；')+(soft.length?('；'+soft.join('、')):'')}
+        : {v:false,txt:'未达标/未配：'+lack.join('、')};
+    }
+    Object.keys(res).forEach(k=>{setDraft(i,k,res[k].v);setDraft(i,'_manual_'+k,true);});
+    lastCheck[i]=res;
+    const now=new Date().toLocaleString('zh-CN',{hour12:false});
+    res._src='本次查询 '+now+' · 数据：'+(lv?('实时 '+lv.at):((getAk()?'实时接口未连通，快照 ':'未配实时源，快照 ')+(SNAP._ts||'')));
+    renderDetail(i);tipSaved();
+    const el=document.getElementById('ckres');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  const mb=dv.querySelector('#monBtn');
+  if(mb)mb.onclick=()=>{const u=valOf(i,'监控链接');if(u)window.open(u,'_blank');else alert('请先在上方填入该客户 Grafana 监控链接');};
+  $('#copyDraft').onclick=()=>{
+    const d=getDraft(i);const lines=Object.keys(d).filter(k=>k!=='_t'&&k.indexOf('_manual_')!==0).map(k=>k+'：'+(d[k]===true?'已完成':d[k]));
+    const txt='请把以下补充内容正式发布到 PoC 平台\n【'+r['客户名称']+'】\n'+(lines.length?lines.join('\n'):'（暂无补充）');
+    navigator.clipboard.writeText(txt).then(()=>{$('#copyTip').textContent='已复制，粘贴发给豆包即可写入平台并重新发布';}).catch(()=>{$('#copyTip').textContent='复制失败，请手动选择文本';});
+  };
+}
+
+function router(){
+  const m=location.hash.match(/^#\/c\/(\d+)/);
+  if(m){const i=+m[1];renderDetail(i);$('#homeView').style.display='none';$('#detailView').style.display='';}
+  else{$('#detailView').style.display='none';$('#homeView').style.display='';renderAll();}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',router);
+
+$('#upTime').textContent=UP_TIME;
+router();
+
+
+/* ===== 访问前设置：未配置数据源时强制提示，Key 仅存本机 ===== */
+const SETUP_KEY='poc_setup_v1';
+function setupped(){try{return localStorage.getItem(SETUP_KEY)==='1';}catch(e){return false;}}
+function markSetup(){try{localStorage.setItem(SETUP_KEY,'1');}catch(e){}}
+function dsStatus(){
+  const chip=$('#dsChip');if(!chip)return;
+  const ak=getAk();
+  chip.className='dschip'+(ak?' ok':'');
+  chip.textContent=ak?'数据源：实时（已配置 Key）':'数据源：快照（未配置 Key，可能不准）';
+}
+function openGate(){
+  const g=$('#gate');if(!g)return;
+  $('#gWho').innerHTML='<option value="">不限定（看全部客户）</option>'+csmList().map(c=>'<option value="'+esc(c)+'"'+(myCSM()===c?' selected':'')+'>'+esc(c)+'</option>').join('');
+  $('#gAk').value=getAk();
+  $('#gStat').textContent='';
+  g.classList.remove('hide');
+}
+function closeGate(){const g=$('#gate');if(g)g.classList.add('hide');}
+async function testAk(ak){
+  try{
+    const r=await fetch('https://duo.paigod.work/api/crm/customer-statistics/dashboards/query',
+      {method:'POST',headers:{'X-Duo-Device-Key':ak,'X-Duo-Access-Key':ak,'Content-Type':'application/json'},
+       body:JSON.stringify({keyword:'',window_days:7})});
+    return r.ok?'ok':('HTTP '+r.status);
+  }catch(e){return 'network';}
+}
+function gStat(msg,ok){const el=$('#gStat');if(!el)return;el.style.color=ok?'#34d399':'#fbbf24';el.textContent=msg;}
+$('#gTest').onclick=async()=>{
+  const ak=$('#gAk').value.trim();
+  if(!ak){gStat('请先粘贴 Access Key',false);return;}
+  gStat('测试中…',false);
+  const r=await testAk(ak);
+  if(r==='ok')gStat('✓ Key 有效，可查到实时数据',true);
+  else if(r==='network')gStat('连不上双子接口（可能是浏览器跨域限制）——保存后查询时也会自动回退快照',false);
+  else if(r==='HTTP 401'||r==='HTTP 403')gStat('Key 无效或无权限（'+r+'）',false);
+  else gStat('接口返回 '+r+'，保存后查询会自动回退快照',false);
+};
+$('#gSave').onclick=()=>{
+  const ak=$('#gAk').value.trim();
+  setAk(ak);
+  try{localStorage.setItem('poc_who',$('#gWho').value||'');}catch(e){}
+  markSetup();dsStatus();renderAll();closeGate();
+};
+$('#gSkip').onclick=()=>{markSetup();dsStatus();closeGate();};
+$('#dsChip').onclick=openGate;
+dsStatus();
+if(!setupped())openGate();else closeGate();
+
+/* 隐藏托管方自动注入的右下角「豆包 AI 生成」标识（非本页面源码内容；兼容封闭组件/iframe 注入） */
+(function(){
+  const TXT_RE=/豆包|doubao|AI\s*生成|generated/i;
+  function hideEl(el){
+    el.style.setProperty('display','none','important');
+    el.style.setProperty('visibility','hidden','important');
+    el.style.setProperty('opacity','0','important');
+    el.style.setProperty('pointer-events','none','important');
+    el.setAttribute('data-poc-badge-hidden','1');
+  }
+  function scan(root){
+    root.querySelectorAll('*').forEach(el=>{
+      if(el.getAttribute&&el.getAttribute('data-poc-badge-hidden'))return;
+      if(el.shadowRoot){try{scan(el.shadowRoot);}catch(e){}}
+      let cs;try{cs=getComputedStyle(el);}catch(e){return;}
+      // 1) 右下角固定/浮动小标识：不论文本是否可读（封闭 shadow 宿主文本为空）一律隐藏
+      if(cs.position==='fixed'){
+        const r=el.getBoundingClientRect();
+        if(r.width>0&&r.width<420&&r.height>0&&r.height<120&&r.top>window.innerHeight-160&&r.left>window.innerWidth*0.4){hideEl(el);return;}
+      }
+      // 2) 文本可读的注入标识：向上找浮动容器一起隐藏
+      if(!el.children.length){
+        const t=(el.textContent||'').trim();
+        if(t&&t.length<60&&/豆包/.test(t)&&/生成/.test(t)){
+          let n=el;
+          for(let i=0;i<6&&n&&n!==document.body;i++){
+            const c=getComputedStyle(n);
+            if(c.position==='fixed'||c.position==='absolute'){hideEl(n);break;}
+            n=n.parentElement;
+          }
+          hideEl(el);
+        }
+      }
+      // 3) 右下角小 iframe 注入
+      if(el.tagName==='IFRAME'){
+        const r=el.getBoundingClientRect();
+        if(r.height>0&&r.height<140&&r.top>window.innerHeight*0.5&&r.left>window.innerWidth*0.4)hideEl(el);
+      }
+    });
+  }
+  function zapBadge(){try{scan(document);}catch(e){}}
+  zapBadge();
+  window.__zapBadge=zapBadge;
+  let tm=null;
+  new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(zapBadge,100);}).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('load',zapBadge);
+  setInterval(zapBadge,1500);
+})();
+</script>
+</body>
+</html>
